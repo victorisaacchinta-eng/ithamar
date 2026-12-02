@@ -3,7 +3,7 @@ import pytest
 from ithamar.dates import parse_date
 from ithamar.money import AmountError, fmt_inr, looks_like_amount, parse_amount
 from ithamar.narration import decode
-from ithamar.parse.layout import classify, join_wrapped
+from ithamar.parse.layout import _summary_amount, classify, join_wrapped
 
 
 @pytest.mark.parametrize("text,paise,marker", [
@@ -38,6 +38,16 @@ def test_not_amounts(text):
     assert not looks_like_amount(text)
     with pytest.raises(AmountError):
         parse_amount(text)
+
+
+@pytest.mark.parametrize("line,paise", [
+    ("Closing Balance 1,000.00 Cr", 100_000),
+    ("Opening Balance (500.00) Dr", -50_000),
+    ("Closing Balance 12,34.00", None),
+    ("Opening Balance -Rs 500.00", None),
+])
+def test_summary_amount_never_raises(line, paise):
+    assert _summary_amount(line) == paise
 
 
 def test_fmt_inr_lakh_grouping():

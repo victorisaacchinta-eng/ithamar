@@ -170,7 +170,12 @@ def _summary_amount(line_text: str) -> int | None:
     m = _SUMMARY_AMT.findall(line_text)
     if not m:
         return None
-    paise, marker = parse_amount(m[-1])
+    try:
+        paise, marker = parse_amount(m[-1])
+    except AmountError:
+        # _SUMMARY_AMT is looser than parse_amount ("-Rs 500.00", "12,34.00").
+        # Treat it as no balance found, as the TypeScript port does, instead of crashing.
+        return None
     return -abs(paise) if marker == "Dr" else paise
 
 
