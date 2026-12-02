@@ -1,21 +1,29 @@
 // Indian money parsing. Every amount becomes integer paise; floats never touch money.
 // Port of ithamar/money.py. Keep the two in step: tests/parity.ts checks them.
 
-const AMOUNT = /^\(?(?:INR|Rs\.?|₹)?\s*(-)?(\d{1,3}(?:,\d{2,3})*|\d+)\.(\d{2})\)?\s*(Cr|Dr|CR|DR|cr|dr)?\.?$/;
+// Grouped integers end in a 3 digit group (1,00,000 or 100,000); parentheses must pair.
+const AMOUNT = /^(\()?(?:INR|Rs\.?|₹)?\s*(-)?(\d{1,3}(?:,\d{2,3})*,\d{3}|\d+)\.(\d{2})(\))?\s*(Cr|Dr|CR|DR|cr|dr)?\.?$/;
 
 export type Marker = "Dr" | "Cr" | null;
 
+function match(raw: string): RegExpExecArray | null {
+  const m = AMOUNT.exec(raw);
+  // "(500.00" or "500.00)" is a cell cut at a line break, not a negative amount.
+  if (m && Boolean(m[1]) !== Boolean(m[5])) return null;
+  return m;
+}
+
 export function looksLikeAmount(text: string): boolean {
-  return AMOUNT.test(text.trim());
+  return match(text.trim()) !== null;
 }
 
 export function parseAmount(text: string): [number, Marker] | null {
   const raw = text.trim();
-  const m = AMOUNT.exec(raw);
+  const m = match(raw);
   if (!m) return null;
-  const [, minus, whole, frac, marker] = m;
+  const [, paren, minus, whole, frac, , marker] = m;
   let paise = parseInt(whole.replace(/,/g, ""), 10) * 100 + parseInt(frac, 10);
-  if (minus || raw.startsWith("(")) paise = -paise;
+  if (minus || paren) paise = -paise;
   const mk = marker ? ((marker[0].toUpperCase() + marker[1].toLowerCase()) as Marker) : null;
   return [paise, mk];
 }

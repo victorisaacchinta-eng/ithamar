@@ -22,12 +22,18 @@ from ithamar.parse.layout import classify, join_wrapped
     ("1,000.00 cr", 100_000, "Cr"),
     ("1,000.00 DR.", 100_000, "Dr"),
     ("12,34,56,789.00", 12_345_678_900, None),
+    ("1,000,000.00", 100_000_000, None),
+    ("1,00,00,000.00", 1_000_000_000, None),
+    ("(500.00) Dr", -50_000, "Dr"),
 ])
 def test_amounts(text, paise, marker):
     assert parse_amount(text) == (paise, marker)
 
 
-@pytest.mark.parametrize("text", ["000123456789", "412345", "2026", "12.5", "abc", "", "1,2,3"])
+@pytest.mark.parametrize("text", [
+    "000123456789", "412345", "2026", "12.5", "abc", "", "1,2,3",
+    "(500.00", "500.00)", "(Rs 75.00", "12,34.00", "1,00.00", "1,000,00.00",
+])
 def test_not_amounts(text):
     assert not looks_like_amount(text)
     with pytest.raises(AmountError):

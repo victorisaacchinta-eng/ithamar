@@ -9,12 +9,12 @@ from __future__ import annotations
 import re
 
 _AMOUNT = re.compile(
-    r"""^\(?                     # optional opening parenthesis
+    r"""^(\()?                    # optional opening parenthesis
         (?:INR|Rs\.?|₹)?\s* # optional currency prefix
         (-)?                     # optional minus
-        (\d{1,3}(?:,\d{2,3})*|\d+)  # integer part, any comma grouping
+        (\d{1,3}(?:,\d{2,3})*,\d{3}|\d+)  # integer part: lakh or western grouping ends in 3 digits
         \.(\d{2})                # exactly two decimals: refs and cheque numbers never have them
-        \)?                      # optional closing parenthesis
+        (\))?                    # optional closing parenthesis, must pair with the opening one
         \s*(Cr|Dr|CR|DR|cr|dr)?\.?$""",
     re.VERBOSE,
 )
@@ -24,8 +24,16 @@ class AmountError(ValueError):
     pass
 
 
+def _match(raw: str) -> re.Match[str] | None:
+    m = _AMOUNT.match(raw)
+    # "(500.00" or "500.00)" is a cell cut at a line break, not a negative amount.
+    if m and bool(m.group(1)) != bool(m.group(5)):
+        return None
+    return m
+
+
 def looks_like_amount(text: str) -> bool:
-    return bool(_AMOUNT.match(text.strip()))
+    return _match(text.strip()) is not None
 
 
 def parse_amount(text: str) -> tuple[int, str | None]:
@@ -35,12 +43,12 @@ def parse_amount(text: str) -> tuple[int, str | None]:
     Dr/Cr meaning depends on the column, so the caller decides what it implies.
     """
     raw = text.strip()
-    m = _AMOUNT.match(raw)
+    m = _match(raw)
     if not m:
         raise AmountError(f"not an amount: {text!r}")
-    minus, whole, frac, marker = m.groups()
+    paren, minus, whole, frac, _, marker = m.groups()
     paise = int(whole.replace(",", "")) * 100 + int(frac)
-    if minus or raw.startswith("("):
+    if minus or paren:
         paise = -paise
     return paise, (marker.capitalize() if marker else None)
 
