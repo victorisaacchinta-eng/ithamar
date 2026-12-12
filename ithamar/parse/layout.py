@@ -179,6 +179,28 @@ def _summary_amount(line_text: str) -> int | None:
     return -abs(paise) if marker == "Dr" else paise
 
 
+def _summary_parts(line_text: str) -> tuple[str | None, str | None]:
+    """The opening and closing parts of a summary line, None where a label is absent.
+
+    One line can carry both, as in "Opening Balance: 1,000.00   Closing Balance: 1,500.00".
+    Split it at the later label so each label keeps only the amounts that follow it.
+    """
+    o, c = _OPENING.search(line_text), _CLOSING.search(line_text)
+    if o and c:
+        cut = max(o.start(), c.start())
+        head, tail = line_text[:cut], line_text[cut:]
+        return (head, tail) if o.start() < c.start() else (tail, head)
+    return (line_text if o else None, line_text if c else None)
+
+
+def _set_summary_balances(st: Statement, line_text: str) -> None:
+    opening, closing = _summary_parts(line_text)
+    if opening is not None and st.opening_balance is None:
+        st.opening_balance = _summary_amount(opening)
+    if closing is not None and st.closing_balance is None:
+        st.closing_balance = _summary_amount(closing)
+
+
 def parse_words(words: list[Word], source: str = "") -> Statement:
     """Pure function: positioned words in, a Statement out. PDF-free so it can be tested."""
     all_text = " ".join(w.text for w in words)
@@ -210,10 +232,7 @@ def parse_words(words: list[Word], source: str = "") -> Statement:
 
         if cols is None:
             # Above the table: look for printed opening and closing balances.
-            if _OPENING.search(text) and st.opening_balance is None:
-                st.opening_balance = _summary_amount(text)
-            elif _CLOSING.search(text) and st.closing_balance is None:
-                st.closing_balance = _summary_amount(text)
+            _set_summary_balances(st, text)
             continue
 
         if _STOP.search(text):
@@ -222,10 +241,7 @@ def parse_words(words: list[Word], source: str = "") -> Statement:
                 st.closing_balance = _summary_amount(text)
             continue
         if not in_table:
-            if _CLOSING.search(text) and st.closing_balance is None:
-                st.closing_balance = _summary_amount(text)
-            elif _OPENING.search(text) and st.opening_balance is None:
-                st.opening_balance = _summary_amount(text)
+            _set_summary_balances(st, text)
             continue
 
         cells = _assign(line, cols)
