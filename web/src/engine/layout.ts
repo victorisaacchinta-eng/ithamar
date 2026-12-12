@@ -124,6 +124,24 @@ function summaryAmount(lineText: string): number | null {
   return p[1] === "Dr" ? -Math.abs(p[0]) : p[0];
 }
 
+// One line can carry both balances ("Opening Balance: 1,000.00   Closing Balance: 1,500.00"):
+// split it at the later label so each label keeps only the amounts that follow it.
+function summaryParts(lineText: string): [string | null, string | null] {
+  const o = OPENING.exec(lineText), c = CLOSING.exec(lineText);
+  if (o && c) {
+    const cut = Math.max(o.index, c.index);
+    const head = lineText.slice(0, cut), tail = lineText.slice(cut);
+    return o.index < c.index ? [head, tail] : [tail, head];
+  }
+  return [o ? lineText : null, c ? lineText : null];
+}
+
+function setSummaryBalances(st: Statement, lineText: string) {
+  const [opening, closing] = summaryParts(lineText);
+  if (opening !== null && st.opening_balance === null) st.opening_balance = summaryAmount(opening);
+  if (closing !== null && st.closing_balance === null) st.closing_balance = summaryAmount(closing);
+}
+
 export function joinWrapped(head: string, tail: string): string {
   if (!head) return tail;
   if (/[/-]$/.test(head) || /^[/-]/.test(tail)) return head + tail;
@@ -158,8 +176,7 @@ export function parseWords(words: Word[], source = ""): Statement {
     if (hdr) { cols = hdr; inTable = true; current = null; lastTop = line[0].top; continue; }
 
     if (cols === null) {
-      if (OPENING.test(t) && st.opening_balance === null) st.opening_balance = summaryAmount(t);
-      else if (CLOSING.test(t) && st.closing_balance === null) st.closing_balance = summaryAmount(t);
+      setSummaryBalances(st, t);
       continue;
     }
     if (STOP.test(t)) {
@@ -168,8 +185,7 @@ export function parseWords(words: Word[], source = ""): Statement {
       continue;
     }
     if (!inTable) {
-      if (CLOSING.test(t) && st.closing_balance === null) st.closing_balance = summaryAmount(t);
-      else if (OPENING.test(t) && st.opening_balance === null) st.opening_balance = summaryAmount(t);
+      setSummaryBalances(st, t);
       continue;
     }
 

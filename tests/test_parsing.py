@@ -3,7 +3,7 @@ import pytest
 from ithamar.dates import parse_date
 from ithamar.money import AmountError, fmt_inr, looks_like_amount, parse_amount
 from ithamar.narration import decode
-from ithamar.parse.layout import _summary_amount, classify, join_wrapped
+from ithamar.parse.layout import Word, _summary_amount, classify, join_wrapped, parse_words
 
 
 @pytest.mark.parametrize("text,paise,marker", [
@@ -48,6 +48,21 @@ def test_not_amounts(text):
 ])
 def test_summary_amount_never_raises(line, paise):
     assert _summary_amount(line) == paise
+
+
+@pytest.mark.parametrize("summary", [
+    "Opening Balance: 1,000.00 Closing Balance: 1,500.00",
+    "Closing Balance: 1,500.00 Opening Balance: 1,000.00",
+])
+def test_one_summary_line_with_both_balances(summary):
+    def line(top, *cells):
+        return [Word(t, x, x + 6 * len(t), top, 0) for x, t in cells]
+
+    words = line(30, *[(40 + i * 60, t) for i, t in enumerate(summary.split())])
+    words += line(60, (40, "Date"), (120, "Narration"), (300, "Withdrawal"), (400, "Deposit"), (500, "Balance"))
+    words += line(80, (40, "01/04/2026"), (120, "SALARY"), (410, "500.00"), (510, "1,500.00"))
+    st = parse_words(words)
+    assert (st.opening_balance, st.closing_balance) == (100_000, 150_000)
 
 
 def test_fmt_inr_lakh_grouping():
