@@ -83,7 +83,7 @@ ithamar bench samples/ --generate 24  # score the engine against known truth
 
 ```bash
 pip install -e ".[dev]"
-pytest                       # 63 tests, including property tests (hypothesis)
+pytest                       # 114 tests, including property tests (hypothesis)
 
 cd web && npm install
 npm run dev                  # the site
@@ -100,6 +100,7 @@ The command line runs the Python engine on `pdfplumber`. The website runs a Type
 - `tests/test_repair.py`: the repair contract. The headline property is that whatever single error is injected, no row is ever marked verified or repaired unless its values equal the truth.
 - `tests/test_end_to_end.py`: render PDFs in all three layouts, parse them back, demand exact amounts, balances and narrations, and check that every injected error is caught.
 - `tests/test_parsing.py`: Indian amounts, day-first dates, header classification, narration decoding.
+- `tests/test_decode.py`: the remaining narration rails (IMPS and MMT, RTGS, ACH, NACH and ECS, cash deposits) and how IFSC and UTR are kept apart.
 
 ## Not yet
 
