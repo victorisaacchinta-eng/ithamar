@@ -79,11 +79,13 @@ ithamar bench samples/ --generate 24  # score the engine against known truth
 
 `ithamar audit` exits `0` when every row is proven, `1` when rows were repaired, and `2` when a person needs to look, so it can gate a script.
 
+`ithamar bench` exits `0` when no row was falsely verified, `3` when any was, and `2` when the folder holds no statement with a `.truth.json`, so an empty or mistyped folder never passes.
+
 ### Development
 
 ```bash
 pip install -e ".[dev]"
-pytest                       # 114 tests, including property tests (hypothesis)
+pytest                       # 118 tests, including property tests (hypothesis)
 
 cd web && npm install
 npm run dev                  # the site
