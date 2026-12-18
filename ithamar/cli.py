@@ -102,6 +102,10 @@ def cmd_bench(a) -> int:
         for i in range(a.generate):
             generate(folder, i, None, 36, kinds_cycle[i % len(kinds_cycle)])
     scores = bench(folder)
+    if not scores:
+        # nothing was scored, so a 0 false-verified total proves nothing
+        print(f"ithamar: no statements with a .truth.json found in {folder}", file=sys.stderr)
+        return 2
     print(table(scores))
     return 0 if sum(s.false_verified for s in scores) == 0 else 3
 
