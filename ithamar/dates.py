@@ -8,8 +8,12 @@ from __future__ import annotations
 import re
 from datetime import date
 
-_MONTHS = {m: i + 1 for i, m in enumerate(
-    ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"])}
+_MONTH_NAMES = ["january", "february", "march", "april", "may", "june",
+                "july", "august", "september", "october", "november", "december"]
+# Only a full month name, its 3-letter abbreviation or "sept" is a month, so a
+# wrapped narration word like "Market" or "Octopus" in the date column is not.
+_MONTHS = {k: i + 1 for i, name in enumerate(_MONTH_NAMES) for k in (name, name[:3])}
+_MONTHS["sept"] = 9
 
 _NUMERIC = re.compile(r"^(\d{1,2})[/\-.](\d{1,2})[/\-.](\d{2}|\d{4})$")
 _NAMED = re.compile(r"^(\d{1,2})[\s\-/]?([A-Za-z]{3,9})[\s\-/,]*(\d{2}|\d{4})?$")
@@ -32,7 +36,7 @@ def parse_date(text: str, default_year: int | None = None) -> str | None:
             y = _year(m[3], default_year)
             return date(y, int(m[2]), int(m[1])).isoformat() if y else None
         if m := _NAMED.match(t):
-            mon = _MONTHS.get(m[2][:3].lower())
+            mon = _MONTHS.get(m[2].lower())
             y = _year(m[3], default_year)
             if mon and y:
                 return date(y, mon, int(m[1])).isoformat()
