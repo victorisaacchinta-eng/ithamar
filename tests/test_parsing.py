@@ -95,6 +95,12 @@ def test_fmt_inr_round_trips_through_parse_amount(paise):
     ("05-Oct-2026", "2026-10-05"),
     ("2026-10-05", "2026-10-05"),
     ("31/02/2026", None),
+    ("05 Sept 2026", "2026-09-05"),
+    ("05 September 2026", "2026-09-05"),
+    ("5 Market 2026", None),         # only a real month name, not its first 3 letters
+    ("12 Decimal 2026", None),
+    ("3 Mayor 2026", None),
+    ("7 Octopus 2026", None),
 ])
 def test_dates(text, iso):
     assert parse_date(text) == iso
@@ -103,6 +109,7 @@ def test_dates(text, iso):
 def test_date_without_year_uses_statement_year():
     assert parse_date("05 Oct", 2026) == "2026-10-05"
     assert parse_date("05 Oct") is None
+    assert parse_date("5 Market", 2026) is None
 
 
 @pytest.mark.parametrize("header,field", [

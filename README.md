@@ -85,7 +85,7 @@ ithamar bench samples/ --generate 24  # score the engine against known truth
 
 ```bash
 pip install -e ".[dev]"
-pytest                       # 118 tests, including property tests (hypothesis)
+pytest                       # 124 tests, including property tests (hypothesis)
 
 cd web && npm install
 npm run dev                  # the site
