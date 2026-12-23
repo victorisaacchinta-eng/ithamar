@@ -1,8 +1,16 @@
 // Day-first date parsing for Indian statements. Output is ISO yyyy-mm-dd.
 
-const MONTHS: Record<string, number> = {
-  jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12,
-};
+const MONTH_NAMES = [
+  "january", "february", "march", "april", "may", "june",
+  "july", "august", "september", "october", "november", "december",
+];
+// Only a full month name, its 3-letter abbreviation or "sept" is a month, so a
+// wrapped narration word like "Market" or "Octopus" in the date column is not.
+const MONTHS: Record<string, number> = { sept: 9 };
+MONTH_NAMES.forEach((name, i) => {
+  MONTHS[name] = i + 1;
+  MONTHS[name.slice(0, 3)] = i + 1;
+});
 const NUMERIC = /^(\d{1,2})[/\-.](\d{1,2})[/\-.](\d{2}|\d{4})$/;
 const NAMED = /^(\d{1,2})[\s\-/]?([A-Za-z]{3,9})[\s\-/,]*(\d{2}|\d{4})?$/;
 const ISO = /^(\d{4})-(\d{2})-(\d{2})$/;
@@ -30,7 +38,7 @@ export function parseDate(text: string, defaultYear: number | null = null): stri
   }
   m = NAMED.exec(t);
   if (m) {
-    const mon = MONTHS[m[2].slice(0, 3).toLowerCase()];
+    const mon = MONTHS[m[2].toLowerCase()];
     const y = year(m[3], defaultYear);
     if (mon && y) return iso(y, mon, +m[1]);
   }
