@@ -12,7 +12,8 @@ import re
 from dataclasses import asdict, dataclass
 
 _VPA = re.compile(r"\b([a-z0-9][a-z0-9.\-_]{1,63}@[a-z][a-z0-9]{1,30})\b", re.IGNORECASE)
-_RRN = re.compile(r"(?<!\d)(\d{12})(?!\d)")
+# not glued to letters, so the digit tail of a NEFT/RTGS UTR is not read as an RRN
+_RRN = re.compile(r"(?<![0-9A-Za-z])(\d{12})(?!\d)")
 _IFSC = re.compile(r"\b([A-Z]{4}0[A-Z0-9]{6})\b")
 _UTR = re.compile(r"\b([A-Z]{4}[RHN0-9]\d{2}[0-9A-Z]{8,15})\b")
 _CHQ = re.compile(r"\b(?:CHQ|CHEQUE|CLG)\D{0,6}(\d{6})\b", re.IGNORECASE)

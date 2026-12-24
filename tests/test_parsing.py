@@ -137,6 +137,7 @@ def test_decode_neft():
     assert d.rail == "NEFT"
     assert d.ifsc == "KONK0123456"
     assert d.utr == "KONKN521234567890"
+    assert d.rrn == ""  # the UTR's digit tail is not an RRN
     assert d.counterparty == "Meridian Software Llp"
 
 

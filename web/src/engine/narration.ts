@@ -2,7 +2,8 @@
 // Best effort and never proven by the chain: decoration on proven numbers.
 
 const VPA = /\b([a-z0-9][a-z0-9.\-_]{1,63}@[a-z][a-z0-9]{1,30})\b/i;
-const RRN = /(?<!\d)(\d{12})(?!\d)/;
+// Not glued to letters, so the digit tail of a NEFT/RTGS UTR is not read as an RRN.
+const RRN = /(?<![0-9A-Za-z])(\d{12})(?!\d)/;
 const IFSC = /\b([A-Z]{4}0[A-Z0-9]{6})\b/;
 const UTR = /\b([A-Z]{4}[RHN0-9]\d{2}[0-9A-Z]{8,15})\b/g;
 const CHQ = /\b(?:CHQ|CHEQUE|CLG)\D{0,6}(\d{6})\b/i;
