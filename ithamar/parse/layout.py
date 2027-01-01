@@ -35,7 +35,12 @@ _STOP = re.compile(r"page \d+ of \d+|end of statement|statement summary|this is 
 _YEAR = re.compile(r"\b(20\d{2})\b")
 _OPENING = re.compile(r"opening\s+balance|balance\s+b/?f|brought\s+forward", re.IGNORECASE)
 _CLOSING = re.compile(r"closing\s+balance|balance\s+c/?f|carried\s+forward", re.IGNORECASE)
-_SUMMARY_AMT = re.compile(r"(\(?-?(?:INR|Rs\.?|₹)?\s*\d{1,3}(?:,\d{2,3})*\.\d{2}\)?(?:\s*(?:Cr|Dr|CR|DR))?)")
+# The lookbehinds stop a match from starting inside a number ("150000.00" is not "000.00"),
+# while "Rs.500.00" and dot leaders before the amount still read.
+_SUMMARY_AMT = re.compile(
+    r"(\(?-?(?:INR|Rs\.?|₹)?\s*(?<!\d)(?<!\d[,.])(?:\d{1,3}(?:,\d{2,3})*,\d{3}|\d+)\.\d{2}\)?"
+    r"(?:\s*(?:Cr|Dr|CR|DR|cr|dr)\b)?)"
+)
 
 
 @dataclass
