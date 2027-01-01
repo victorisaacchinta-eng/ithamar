@@ -50,6 +50,19 @@ def test_summary_amount_never_raises(line, paise):
     assert _summary_amount(line) == paise
 
 
+@pytest.mark.parametrize("line,paise", [
+    ("Opening Balance: 150000.00", 15_000_000),
+    ("Opening Balance: 1234.00", 123_400),
+    ("Opening Balance: 500.00 dr", -50_000),
+    ("Opening Balance: 500.00 cr", 50_000),
+    ("Opening Balance: 500.00 drawn", 50_000),
+    ("Opening Balance: Rs.1,000.00", 100_000),
+    ("Opening Balance.....1,00,000.00", 10_000_000),
+])
+def test_summary_amount_reads_the_whole_number(line, paise):
+    assert _summary_amount(line) == paise
+
+
 @pytest.mark.parametrize("summary", [
     "Opening Balance: 1,000.00 Closing Balance: 1,500.00",
     "Closing Balance: 1,500.00 Opening Balance: 1,000.00",
