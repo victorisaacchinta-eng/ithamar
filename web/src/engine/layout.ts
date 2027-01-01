@@ -23,7 +23,8 @@ const STOP = /page \d+ of \d+|end of statement|statement summary|this is a (comp
 const YEAR = /\b(20\d{2})\b/;
 const OPENING = /opening\s+balance|balance\s+b\/?f|brought\s+forward/i;
 const CLOSING = /closing\s+balance|balance\s+c\/?f|carried\s+forward/i;
-const SUMMARY_AMT = /(\(?-?(?:INR|Rs\.?|₹)?\s*\d{1,3}(?:,\d{2,3})*\.\d{2}\)?(?:\s*(?:Cr|Dr|CR|DR))?)/g;
+// The lookbehinds stop a match from starting inside a number ("150000.00" is not "000.00").
+const SUMMARY_AMT = /(\(?-?(?:INR|Rs\.?|₹)?\s*(?<!\d)(?<!\d[,.])(?:\d{1,3}(?:,\d{2,3})*,\d{3}|\d+)\.\d{2}\)?(?:\s*(?:Cr|Dr|CR|DR|cr|dr)\b)?)/g;
 
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 
